@@ -263,40 +263,66 @@ async function initAssetForm(){
 /* READ */
    
 /* renderAssets representa READ para table no Add User*/
+async function renderAssets(assets = null) {
 
-async function renderAssets(assets = null){
-    
-    if(!assets){
+    const tableBody =
+        document.querySelector(".tableBody");
+
+    if (!tableBody) {
+        return;
+    }
+
+    if (!assets) {
         assets = await getAssets();
     }
 
     let output = "";
-    assets.forEach((asset) => {
-       
+
+    assets.forEach(asset => {
+
         output += `
-        <tr>
-            <td>AST-${asset.assetId}</td>
-            <td>${asset.assetName}</td>
-            <td>${asset.serviceTag}</td>
-            <td>${asset.assetType.name}</td>
-            <td>${asset.assetLocation.name}</td>
-            <td>${asset.assetStatus.name}</td>
-            <td>${asset.users.firstName} ${asset.users.lastName}</td>
-            <td>
-                <button class="btTdItemView" onclick="viewAsset('${asset.assetId}','view')">
-<i class="fa-solid fa-eye"></i></button>
-                <button class="btTdItemEdit" onclick="viewAsset('${asset.assetId}','edit')">
-<i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="btTdItemDelete" onclick="deleteAsset('${asset.assetId}')">
-<i class="fa-solid fa-trash"></i></button>
-            </td>
-                    
-        </tr>
+            <tr>
+                <td>AST-${asset.assetId}</td>
+                <td>${asset.assetName}</td>
+                <td>${asset.serviceTag}</td>
+                <td>${asset.assetType.name}</td>
+                <td>${asset.assetLocation.name}</td>
+                <td>${asset.assetStatus.name}</td>
+                <td>
+                    ${asset.users.firstName}
+                    ${asset.users.lastName}
+                </td>
+                <td>
+                    <button
+                        class="btTdItemView"
+                        onclick="viewAsset('${asset.assetId}', 'view')"
+                    >
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+
+                    <button
+                        class="btTdItemEdit"
+                        onclick="viewAsset('${asset.assetId}', 'edit')"
+                    >
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+
+                    <button
+                        class="btTdItemDelete"
+                        onclick="deleteAsset('${asset.assetId}')"
+                    >
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
         `;
     });
-        
-    document.querySelector(".tableBody").innerHTML = output;
-};
+
+    tableBody.innerHTML = output;
+}
+
+
+
 
 /*renderViewAsset - Exibe apenas no View*/
 
