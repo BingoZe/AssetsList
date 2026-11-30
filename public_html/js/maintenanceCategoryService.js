@@ -7,6 +7,7 @@ async function getMaintenanceCategory(){
 
         if (error) {
             console.log(error);
+            errorPopUp(error.details);
             return [];
         }
 
@@ -14,6 +15,7 @@ async function getMaintenanceCategory(){
     }
     catch(error){
         console.log(error);
+        errorPopUp(error.details);
         return [];
     }
 }
@@ -31,6 +33,7 @@ async function createMaintenanceCategory(
     if(error){
         console.log("ERROR:");
         console.log(error);
+        errorPopUp(error.details);
         return null;
     }
 
@@ -52,6 +55,7 @@ async function updateMaintenanceCategory(
     if(error){
         console.log("ERROR:");
         console.log(error);
+        errorPopUp(error.details);
         return null;
     }
 
@@ -75,6 +79,7 @@ async function deleteMaintenanceCategory(
 
     if(error){
         console.log(error);
+        errorPopUp(error.details);
         return;
     }
 

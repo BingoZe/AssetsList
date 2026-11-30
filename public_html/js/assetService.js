@@ -45,6 +45,7 @@ async function getAssets(){
 
         if (error) {
             console.log(error);
+            errorPopUp(error.details);
             return [];
         }
 
@@ -52,6 +53,7 @@ async function getAssets(){
     }
     catch(error){
         console.log(error);
+        errorPopUp(error.details);
         return [];
     }
 }
@@ -302,12 +304,14 @@ async function renderViewAsset(){
          
     const selectedAssetId = parseInt(sessionStorage.getItem("viewAssetId"));
     const selectedMode = sessionStorage.getItem("mode");
+    const assetIdentificationHeader = document.getElementById("assetIdentificationHeader");
 
     const assets = await getAssets();
     
     const viewedAsset = assets.find(asset =>
        asset.assetId ===selectedAssetId
     );
+
  
     document.getElementById("assetId").value =
             viewedAsset.assetId;
@@ -446,10 +450,11 @@ async function renderViewAsset(){
    
 async function deleteAsset(assetId){
     
-    /*confirmando com usuario antes de deletar*/
-    if(!confirm("Are you sure you want to delete it?")){
-        return;
-    }   
+    const result = await confirmPopUp("Are you sure you want to delete it?");
+
+    if (!result.isConfirmed) {
+        return; //
+    }
     
     const {error} = await supabaseClient
             .from('assets')
@@ -458,6 +463,7 @@ async function deleteAsset(assetId){
     
     if(error){
         console.log(error);
+        errorPopUp(error.details);
         return;
     }
     
@@ -563,7 +569,16 @@ async function updateAsset(){
         addErrorCss("acquisitionDate");  
         return;
     }     
-    removeErrorCss("acquisitionDate");            
+    removeErrorCss("acquisitionDate");    
+    
+    updatedAsset.acquisitionValue = parseFloat(setAcquisitionValue()) || 0;
+
+    if(!updatedAsset.acquisitionValue){
+        errorPopUp("Invalid Acquisition Value");
+        addErrorCss("acquisitionValue");
+        return;
+    }    
+    removeErrorCss("acquisitionValue");    
 
     updatedAsset.purchaseInvoice = 
             document.getElementById("purchaseInvoice").value;
@@ -583,6 +598,7 @@ async function updateAsset(){
             warrantyDocs : updatedAsset.warrantyDocs,
             acquisitionDate : updatedAsset.acquisitionDate,
             acquisitionYear :updatedAsset.acquisitionYear,
+            acquisitionValue : updatedAsset.acquisitionValue,
             purchaseInvoice : updatedAsset.purchaseInvoice
 
         })
@@ -590,6 +606,7 @@ async function updateAsset(){
 
     if(error){
         console.log(error);
+        errorPopUp(error);
         return;
     }
   

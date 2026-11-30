@@ -33,6 +33,7 @@ async function getMaintenance(){
        
         if(error){
             console.log(error);
+            errorPopUp(error.details);
             return [];
         }
 
@@ -41,6 +42,7 @@ async function getMaintenance(){
     }
     catch(error){
         console.log(error);
+        errorPopUp(error.details);
         return [];
     }
 

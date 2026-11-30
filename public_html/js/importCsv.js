@@ -1,8 +1,9 @@
-let yolo = [];
 
 async function loadCsv() {
 
     const importFile = document.getElementById("importFile");
+    let csvContent =[];
+    
     
     if (!importFile) {
         return;
@@ -25,15 +26,15 @@ async function loadCsv() {
             skipEmptyLines: true,
 
             complete(results) {
-                console.table(results.data);
-                yolo = results.data;
+                csvContent = results.data;
             },
 
             error(error) {
                 console.log(error);
             }
         });
-
+        //Para implementar validacao e insercao de dados
+        console.table(csvContent);
     });
 
 }

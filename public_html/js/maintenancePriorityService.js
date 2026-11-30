@@ -7,6 +7,7 @@ async function getMaintenancePriority(){
 
         if (error) {
             console.log(error);
+            errorPopUp(error.details);
             return [];
         }
 
@@ -14,6 +15,7 @@ async function getMaintenancePriority(){
     }
     catch(error){
         console.log(error);
+        errorPopUp(error.details);
         return [];
     }
 }
@@ -31,6 +33,7 @@ async function createMaintenancePriority(
     if(error){
         console.log("ERROR:");
         console.log(error);
+        errorPopUp(error.details);
         return null;
     }
 

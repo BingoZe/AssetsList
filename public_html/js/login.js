@@ -10,8 +10,10 @@ async function signInWithEmail(){
     if(error){
         console.log(error);
         console.log("Erro na autenticacao");
+        errorPopUp("Invalid e-mail or password.");
     } else{
         console.log("Usuario autenticado");
+        successPopUp("Welcome");
         await initApplication();
     }
     
