@@ -4,7 +4,13 @@
         <h2>USERS</h2>
         <div class="subMainHeader">
             <p>Manage all users</p>
-            <button class="btnPrimary" onclick="event.preventDefault(); loadPage('pages/addUser.html')"> + New User</button>            
+            <button class="btnPrimary"     
+                    id="addNewUser"
+                    style="display: none;" 
+                    onclick="event.preventDefault(); 
+                    loadPage('pages/addUser.html')"> 
+                        + New User
+            </button>            
         </div>
             <div class="stats">
 
