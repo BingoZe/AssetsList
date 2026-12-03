@@ -1,393 +1,1060 @@
-   
-/*User Service*/
+/* USER SERVICE */
 
 
-/* HELPERS    */
+/* HELPERS */
 
 
 async function getUsers(){
-     
+
     try{
-        const {data, error} = 
-            await supabaseClient.from('users').select(`
-                *,
-                userRole(
-                    userRoleId,
-                    name
-                ),
-                userType(
-                    userTypeId,
-                    name
-                ),
-                userStatus(
-                    userStatusId,
-                    name
-                ),
-                department(
-                    departmentId,
-                    name
-                )        
-            `);
-                if(error){
-                console.log(error);
-                return [];
-            }
+
+        const { data, error } =
+            await supabaseClient
+                .from("users")
+                .select(`
+                    *,
+                    userRole(
+                        userRoleId,
+                        name
+                    ),
+                    userType(
+                        userTypeId,
+                        name
+                    ),
+                    userStatus(
+                        userStatusId,
+                        name
+                    ),
+                    department(
+                        departmentId,
+                        name
+                    )
+                `);
+
+        if(error){
+
+            console.log(error);
+
+            errorPopUp(
+                error.details ||
+                error.message ||
+                "Users could not be loaded."
+            );
+
+            return [];
+        }
+
         return data;
+
     }
     catch(error){
+
         console.log(error);
+
+        errorPopUp(
+            error.details ||
+            error.message ||
+            "Users could not be loaded."
+        );
+
         return [];
     }
+
 }
+
 
 async function createUser(user){
 
     const { data, error } =
         await supabaseClient
-            .from('users')
-            .insert([user]);
+            .from("users")
+            .insert([user])
+            .select();
 
     if(error){
+
         console.log("ERROR:");
         console.log(error);
-        return null;
+
+        return {
+            success: false,
+            error: error
+        };
     }
 
-    return data;
+    return {
+        success: true,
+        data: data
+    };
+
 }
+
 
 function getMode(){
+
     try{
-     return sessionStorage.getItem("mode");
+
+        return sessionStorage.getItem("mode");
+
     }
     catch(error){
+
         return [];
     }
+
 }
 
 
-/* -------------implemantacao do CRUD-------------*/
+/*
+Helper responsável por controlar o botão
+Add New User.
+
+O botão deve ficar escondido por padrão
+no HTML para evitar o flash visual.
+*/
+async function applyUserPermissions(){
+
+    const technician =
+        await isTechnician();
+
+    const addUserButton =
+        document.getElementById("addNewUser");
+
+    if(!addUserButton){
+        return;
+    }
+
+    if(technician){
+
+        addUserButton.style.display = "";
+
+    }else{
+
+        addUserButton.style.display = "none";
+    }
+
+}
 
 
-/* CREATE   */
+/* ------------- IMPLEMENTAÇÃO DO CRUD ------------- */
 
-/*initAssetForm retorna os assets em tela - AssetRegister*/
+
+/*
+-------------
+CREATE
+-------------
+*/
+
 
 async function initUserForm(){
-    const userForm = document.querySelector(".user-form");
-    
+
+    const userForm =
+        document.querySelector(".user-form");
+
     if(!userForm){
         return;
     }
-              
-    userForm.addEventListener("submit",async (event)=>{
-        event.preventDefault();
 
-        const mode = getMode();
-     
-        if(mode === "edit"){
-            saveUpdatedUser();
-            return;
-        }else if (mode === "view"){
+    userForm.addEventListener(
+        "submit",
+        async(event) => {
 
-            return closeViewUser();
-        }
+            event.preventDefault();
 
+            const mode = getMode();
 
-        /*name validation*/
-        const firstName = setFirstName();
-        if(!firstName){
-            alert("Invalid name!");
-            return;
-        }
+            if(mode === "edit"){
 
-        const lastName = setLastName();
-        if(!lastName){
-            alert("Invalid name!");
-            return;
-        }
+                await saveUpdatedUser();
+                return;
+            }
 
-        const userEmail = 
-                document.getElementById("userEmail").value;
-        const userStatusId = 
-                Number(document.getElementById("userStatusSelect").value);
-        const userTypeId = 
-                Number(document.getElementById("userTypeSelect").value);
-        const departmentId = 
-                Number(document.getElementById("departmentSelect").value);
-        const userRoleId = 
-                Number(document.getElementById("userRoleSelect").value);
+            if(mode === "view"){
+
+                closeViewUser();
+                return;
+            }
 
 
-        const user = {
-        firstName,
-        lastName,
-        userEmail,
-        userStatusId,
-        userTypeId,
-        departmentId,
-        userRoleId
-    };
+            /*
+            Bloqueio adicional no frontend.
 
-        await createUser(user);
-        
-        alert("Record saved");
+            A proteção definitiva continua
+            sendo feita pela RLS do Supabase.
+            */
+            if(!await isTechnician()){
 
-        userForm.reset();
-        
-        closeViewUser();
+                errorPopUp(
+                    "Access denied. Your account does not have permission to create users."
+                );
 
-        renderUsers();
+                return;
+            }
+
+
+            const firstName =
+                setFirstName();
+
+            if(!firstName){
+
+                errorPopUp(
+                    "Please enter a valid first name."
+                );
+
+                return;
+            }
+
+
+            const lastName =
+                setLastName();
+
+            if(!lastName){
+
+                errorPopUp(
+                    "Please enter a valid last name."
+                );
+
+                return;
+            }
+
+
+            const userEmail =
+                document
+                    .getElementById("userEmail")
+                    .value
+                    .trim();
+
+            if(!userEmail){
+
+                errorPopUp(
+                    "Please enter a valid email address."
+                );
+
+                addErrorCss("userEmail");
+                return;
+            }
+
+            removeErrorCss("userEmail");
+
+
+            const userStatusId =
+                Number(
+                    document
+                        .getElementById("userStatusSelect")
+                        .value
+                );
+
+            if(!userStatusId){
+
+                errorPopUp(
+                    "Please select a user status."
+                );
+
+                addErrorCss("userStatusSelect");
+                return;
+            }
+
+            removeErrorCss("userStatusSelect");
+
+
+            const userTypeId =
+                Number(
+                    document
+                        .getElementById("userTypeSelect")
+                        .value
+                );
+
+            if(!userTypeId){
+
+                errorPopUp(
+                    "Please select a user type."
+                );
+
+                addErrorCss("userTypeSelect");
+                return;
+            }
+
+            removeErrorCss("userTypeSelect");
+
+
+            const departmentId =
+                Number(
+                    document
+                        .getElementById("departmentSelect")
+                        .value
+                );
+
+            if(!departmentId){
+
+                errorPopUp(
+                    "Please select a department."
+                );
+
+                addErrorCss("departmentSelect");
+                return;
+            }
+
+            removeErrorCss("departmentSelect");
+
+
+            const userRoleId =
+                Number(
+                    document
+                        .getElementById("userRoleSelect")
+                        .value
+                );
+
+            if(!userRoleId){
+
+                errorPopUp(
+                    "Please select a user role."
+                );
+
+                addErrorCss("userRoleSelect");
+                return;
+            }
+
+            removeErrorCss("userRoleSelect");
+
+
+            const user = {
+                firstName,
+                lastName,
+                userEmail,
+                userStatusId,
+                userTypeId,
+                departmentId,
+                userRoleId
+            };
+
+
+            const result =
+                await createUser(user);
+
+
+            if(!result.success){
+
+                if(result.error.code === "42501"){
+
+                    errorPopUp(
+                        "Access denied. Your account does not have permission to create users."
+                    );
+
+                }else{
+
+                    errorPopUp(
+                        result.error.message ||
+                        "The user could not be created."
+                    );
+                }
+
+                return;
+            }
+
+
+            successPopUp(
+                "User created."
+            );
+
+            userForm.reset();
+
+            closeViewUser();
+
+            await renderUsers();
+
+            await renderUsersKpi();
 
         }
     );
+
 }
 
 
+/*
+-------------
+READ
+-------------
+*/
 
-/* READ    */
-   
-/* renderUser representa READ em view e add user*/
 
 async function renderUsers(users = null){
 
     if(!users){
+
         users = await getUsers();
     }
 
+
+    const technician =
+        await isTechnician();
+
     let output = "";
+
+
     users.forEach((user) => {
+
+
+        const technicianActions = technician
+            ? `
+                <button
+                    class="btTdItemEdit"
+                    onclick="viewUser(
+                        '${user.userId}',
+                        'edit'
+                    )">
+
+                    <i class="fa-solid fa-pen-to-square"></i>
+
+                </button>
+
+                <button
+                    class="btTdItemDelete"
+                    onclick="deleteUser(
+                        '${user.userId}'
+                    )">
+
+                    <i class="fa-solid fa-trash"></i>
+
+                </button>
+            `
+            : "";
+
+
         output += `
-        <tr>
-            <td>USR-${user.userId}</td>
-            <td>${user.firstName} ${user.lastName}</td>
-            <td>${user.userEmail}</td>
-            <td>${user.userStatus.name}</td>
-            <td>${user.userRole.name}</td>
-            <td>${user.userType.name}</td>
-            <td>
-                <button class="btTdItemView" onclick="viewUser('${user.userId}','view')">
-<i class="fa-solid fa-eye"></i></button>
-                <button class="btTdItemEdit" onclick="viewUser('${user.userId}','edit')">
-<i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="btTdItemDelete" onclick="deleteUser('${user.userId}')">
-<i class="fa-solid fa-trash"></i></button>
-            </td>
-                    
-        </tr>
+            <tr>
+
+                <td>
+                    USR-${user.userId}
+                </td>
+
+                <td>
+                    ${user.firstName || ""}
+                    ${user.lastName || ""}
+                </td>
+
+                <td>
+                    ${user.userEmail || ""}
+                </td>
+
+                <td>
+                    ${user.userStatus?.name || ""}
+                </td>
+
+                <td>
+                    ${user.userRole?.name || ""}
+                </td>
+
+                <td>
+                    ${user.userType?.name || ""}
+                </td>
+
+                <td>
+
+                    <button
+                        class="btTdItemView"
+                        onclick="viewUser(
+                            '${user.userId}',
+                            'view'
+                        )">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                    ${technicianActions}
+
+                </td>
+
+            </tr>
         `;
+
     });
-       
-    document.querySelector(".tableBody").innerHTML = output;
-};
-
-/*renderViewUser - Exibe apenas no View*/
 
 
-async function renderViewUser(){
-    
-    const selectedUserId = parseInt(sessionStorage.getItem("viewUserId"));
-    const selectedMode = sessionStorage.getItem("mode");
-    
-    const users = await getUsers();
-    
-    const viewedUser = users.find(item =>
-        item.userId === selectedUserId
-    );       
-      
-    document.getElementById("firstName").value =
-            viewedUser.firstName;
-    document.getElementById("lastName").value =
-            viewedUser.lastName;
-    document.getElementById("userEmail").value =
-            viewedUser.userEmail;
+    const tableBody =
+        document.querySelector(".tableBody");
 
-/*Elementos com tabelas especializadas - FKs*/
+    if(tableBody){
 
-    const userStatusSelect = 
-            document.getElementById("userStatusSelect"); 
-    userStatusSelect.value = 
-            String(viewedUser.userStatus.userStatusId);
-
-    console.log(
-        viewedUser.userStatus.userStatusId,
-        userStatusSelect.value
-    );
-
-    const userTypeSelect = 
-            document.getElementById("userTypeSelect"); 
-    userTypeSelect.value = 
-            String(viewedUser.userType.userTypeId);
-    
-    const departmentSelect =
-            document.getElementById("departmentSelect");
-    departmentSelect.value =
-            String(viewedUser.department.departmentId);
-    
-    const userRoleSelect=
-            document.getElementById("userRoleSelect");
-    userRoleSelect.value =
-            String(viewedUser.userRole.userRoleId);
-   
-    /*avalia modo - se for editavel, campos sao ativados. Senao, apenas leitura.*/
-    if(selectedMode === "edit"){                                       
-        document.querySelectorAll("input, textarea, select")
-                .forEach(field => {field.disabled = false;});
-    }else {
-        document.querySelectorAll("input, textarea, select")
-                .forEach(field => {field.disabled = true;});
-        document.querySelector(".resave")
-                .style.display="none";
+        tableBody.innerHTML = output;
     }
-        
-    
-    /* renderiza os assets em posse do corrente usuario => selectedUser*/
-    const assets = await getAssets();
-     
-    const assetAssigned = assets.filter(item => {
-        return item.users.userId === selectedUserId;
-    });
-    
-    if(assetAssigned.length > 0){
-        renderAssetInnerTable(assetAssigned);  
-    }else{
 
-      const para = document.createElement("p");
-      para.innerText =
-          "No assets assigned for this user";
-
-      document
-          .querySelector(".tableBodyAssetHistory")
-          .appendChild(para);
-
-  }
-    
 }
 
-/* DELETE    */
-   
-/*deleteAsset() representa o DELETE*/
-
-async function deleteUser(userId){
-    
-    /*confirmando com usuario antes de deletar*/
-    if(!confirm("Are you sure you want to delete it?")){
-        return;
-    }   
-    
-    const { error } = await supabaseClient
-        .from('users')
-        .delete()
-        .eq('userId', userId);
-
-    if(error){
-        console.error(error);
-        return;
-    }
-
-    await renderUsers();
-    await renderUsersKpi();
-}
-
-
-/* UPDATE    */
-  
-async function saveUpdatedUser(){
-    const selectedUserId = parseInt(sessionStorage.getItem("viewUserId")); 
-
-    const users = await getUsers();
-    
-    const updatedUser = users.find(
-        updatedUser => updatedUser.userId === selectedUserId
-    );
-
-    if(!updatedUser){
-       alert("User not found");
-        return;
-    }
-    
-    
-    const updatedFirstName= setFirstName();
-    if(!updatedFirstName){
-        alert("Invalid last name!");
-        return;
-    }
-    
-    const updatedLastName= setLastName();
-    if(!updatedLastName){
-        alert("Invalid last name!");
-        return;
-    }
-
-
-    updatedUser.userEmail = 
-            document.getElementById("userEmail").value;
-    updatedUser.userStatusId = 
-            document.getElementById("userTypeSelect").value;
-    updatedUser.userTypeId = 
-            document.getElementById("userTypeSelect").value;
-    updatedUser.departmentId = 
-            document.getElementById("departmentSelect").value;
-    updatedUser.userRoleId = 
-            document.getElementById("userRoleSelect").value;
-
-    const { error } = await supabaseClient
-         .from('users')
-         .update({
-            firstName:updatedUser.updatedFirstName,
-            lastName: updatedUser.updatedLastName,
-            userEmail:updatedUser.userEmail,
-            userStatusId: updatedUser.userStatusId,
-            userTypeId: updatedUser.userTypeId,
-            departmentId:updatedUser.departmentId,
-            userRoleId: updatedUser.userRoleId
-         })
-         .eq('userId', updatedUser.userId);
-
-    if(error){
-        console.error(error);
-        return;
-    }    
-    
-    alert("Record saved");
-      
-    closeViewUser();
-    
-}
 
 /*
- -------------
- ASSET VALIDATION
- -------------
+Renderiza o utilizador selecionado.
+
+Somente Technician em modo edit
+pode habilitar os campos.
+*/
+async function renderViewUser(){
+
+    const selectedUserId =
+        parseInt(
+            sessionStorage.getItem(
+                "viewUserId"
+            )
+        );
+
+    const selectedMode =
+        sessionStorage.getItem("mode");
+
+    const technician =
+        await isTechnician();
+
+    const users =
+        await getUsers();
+
+    const viewedUser =
+        users.find(
+            item =>
+                item.userId === selectedUserId
+        );
+
+
+    if(!viewedUser){
+
+        errorPopUp(
+            "User not found."
+        );
+
+        return;
+    }
+
+
+    document
+        .getElementById("firstName")
+        .value =
+            viewedUser.firstName || "";
+
+
+    document
+        .getElementById("lastName")
+        .value =
+            viewedUser.lastName || "";
+
+
+    document
+        .getElementById("userEmail")
+        .value =
+            viewedUser.userEmail || "";
+
+
+    /*
+    Elementos com tabelas especializadas - FKs
     */
 
-/*validacao do nome. Se for vazio, recusa.*/
+    const userStatusSelect =
+        document.getElementById(
+            "userStatusSelect"
+        );
+
+    userStatusSelect.value =
+        String(
+            viewedUser
+                .userStatus
+                ?.userStatusId || ""
+        );
+
+
+    const userTypeSelect =
+        document.getElementById(
+            "userTypeSelect"
+        );
+
+    userTypeSelect.value =
+        String(
+            viewedUser
+                .userType
+                ?.userTypeId || ""
+        );
+
+
+    const departmentSelect =
+        document.getElementById(
+            "departmentSelect"
+        );
+
+    departmentSelect.value =
+        String(
+            viewedUser
+                .department
+                ?.departmentId || ""
+        );
+
+
+    const userRoleSelect =
+        document.getElementById(
+            "userRoleSelect"
+        );
+
+    userRoleSelect.value =
+        String(
+            viewedUser
+                .userRole
+                ?.userRoleId || ""
+        );
+
+
+    /*
+    Somente Technician em modo edit
+    pode alterar o formulário.
+    */
+
+    if(
+        selectedMode === "edit" &&
+        technician
+    ){
+
+        document
+            .querySelectorAll(
+                "input, textarea, select"
+            )
+            .forEach(field => {
+
+                field.disabled = false;
+
+            });
+
+    }else{
+
+        document
+            .querySelectorAll(
+                "input, textarea, select"
+            )
+            .forEach(field => {
+
+                field.disabled = true;
+
+            });
+
+
+        const resaveButton =
+            document.querySelector(".resave");
+
+        if(resaveButton){
+
+            resaveButton.style.display = "none";
+        }
+
+    }
+
+
+    /*
+    Renderiza os ativos associados
+    ao utilizador selecionado.
+    */
+
+    const assets =
+        await getAssets();
+
+
+    const assetAssigned =
+        assets.filter(
+            item =>
+                item.users?.userId ===
+                selectedUserId
+        );
+
+
+    const assetHistoryTable =
+        document.querySelector(
+            ".tableBodyAssetHistory"
+        );
+
+
+    if(assetHistoryTable){
+
+        assetHistoryTable.innerHTML = "";
+    }
+
+
+    if(assetAssigned.length > 0){
+
+        renderAssetInnerTable(
+            assetAssigned
+        );
+
+    }else if(assetHistoryTable){
+
+        const para =
+            document.createElement("p");
+
+        para.innerText =
+            "No assets assigned to this user.";
+
+        assetHistoryTable.appendChild(
+            para
+        );
+    }
+
+}
+
+
+/*
+-------------
+DELETE
+-------------
+*/
+
+
+async function deleteUser(userId){
+
+    if(!await isTechnician()){
+
+        errorPopUp(
+            "Access denied. Your account cannot delete users."
+        );
+
+        return;
+    }
+
+
+    const result =
+        await confirmPopUp(
+            "Are you sure you want to delete it?"
+        );
+
+
+    if(!result.isConfirmed){
+
+        return;
+    }
+
+
+    const { error } =
+        await supabaseClient
+            .from("users")
+            .delete()
+            .eq(
+                "userId",
+                userId
+            );
+
+
+    if(error){
+
+        console.error(error);
+
+        if(error.code === "42501"){
+
+            errorPopUp(
+                "Access denied. Your account does not have permission to delete users."
+            );
+
+        }else if(error.code === "23503"){
+
+            errorPopUp(
+                "This user cannot be deleted because there are assets associated with the user."
+            );
+
+        }else{
+
+            errorPopUp(
+                error.message ||
+                "The user could not be deleted."
+            );
+        }
+
+        return;
+    }
+
+
+    successPopUp(
+        "User deleted."
+    );
+
+    await renderUsers();
+
+    await renderUsersKpi();
+
+}
+
+
+/*
+-------------
+UPDATE
+-------------
+*/
+
+
+async function saveUpdatedUser(){
+
+    if(!await isTechnician()){
+
+        errorPopUp(
+            "Access denied. Your account cannot update users."
+        );
+
+        return;
+    }
+
+
+    const selectedUserId =
+        parseInt(
+            sessionStorage.getItem(
+                "viewUserId"
+            )
+        );
+
+
+    if(!selectedUserId){
+
+        errorPopUp(
+            "Invalid user record."
+        );
+
+        return;
+    }
+
+
+    const updatedFirstName =
+        setFirstName();
+
+    if(!updatedFirstName){
+
+        errorPopUp(
+            "Please enter a valid first name."
+        );
+
+        return;
+    }
+
+
+    const updatedLastName =
+        setLastName();
+
+    if(!updatedLastName){
+
+        errorPopUp(
+            "Please enter a valid last name."
+        );
+
+        return;
+    }
+
+
+    const userEmail =
+        document
+            .getElementById("userEmail")
+            .value
+            .trim();
+
+    if(!userEmail){
+
+        errorPopUp(
+            "Please enter a valid email address."
+        );
+
+        addErrorCss("userEmail");
+        return;
+    }
+
+    removeErrorCss("userEmail");
+
+
+    const userStatusId =
+        Number(
+            document
+                .getElementById(
+                    "userStatusSelect"
+                )
+                .value
+        );
+
+    if(!userStatusId){
+
+        errorPopUp(
+            "Please select a user status."
+        );
+
+        addErrorCss("userStatusSelect");
+        return;
+    }
+
+    removeErrorCss("userStatusSelect");
+
+
+    const userTypeId =
+        Number(
+            document
+                .getElementById(
+                    "userTypeSelect"
+                )
+                .value
+        );
+
+    if(!userTypeId){
+
+        errorPopUp(
+            "Please select a user type."
+        );
+
+        addErrorCss("userTypeSelect");
+        return;
+    }
+
+    removeErrorCss("userTypeSelect");
+
+
+    const departmentId =
+        Number(
+            document
+                .getElementById(
+                    "departmentSelect"
+                )
+                .value
+        );
+
+    if(!departmentId){
+
+        errorPopUp(
+            "Please select a department."
+        );
+
+        addErrorCss("departmentSelect");
+        return;
+    }
+
+    removeErrorCss("departmentSelect");
+
+
+    const userRoleId =
+        Number(
+            document
+                .getElementById(
+                    "userRoleSelect"
+                )
+                .value
+        );
+
+    if(!userRoleId){
+
+        errorPopUp(
+            "Please select a user role."
+        );
+
+        addErrorCss("userRoleSelect");
+        return;
+    }
+
+    removeErrorCss("userRoleSelect");
+
+
+    const { error } =
+        await supabaseClient
+            .from("users")
+            .update({
+                firstName: updatedFirstName,
+                lastName: updatedLastName,
+                userEmail: userEmail,
+                userStatusId: userStatusId,
+                userTypeId: userTypeId,
+                departmentId: departmentId,
+                userRoleId: userRoleId
+            })
+            .eq(
+                "userId",
+                selectedUserId
+            );
+
+
+    if(error){
+
+        console.error(error);
+
+        if(error.code === "42501"){
+
+            errorPopUp(
+                "Access denied. Your account does not have permission to update users."
+            );
+
+        }else{
+
+            errorPopUp(
+                error.message ||
+                "The user could not be updated."
+            );
+        }
+
+        return;
+    }
+
+
+    successPopUp(
+        "User updated."
+    );
+
+    closeViewUser();
+
+}
+
+
+/*
+-------------
+USER VALIDATION
+-------------
+*/
+
+
 function setFirstName(){
-    const userName = document.getElementById("firstName").value.trim();
-    
-    if(userName ===""){
-        document.getElementById("firstName").classList.add("inputError");
-        
+
+    const firstName =
+        document
+            .getElementById("firstName")
+            .value
+            .trim();
+
+
+    if(firstName === ""){
+
+        document
+            .getElementById("firstName")
+            .classList
+            .add("inputError");
+
         return false;
     }
-    document.getElementById("firstName").classList.remove("inputError");
-    return userName;
+
+
+    document
+        .getElementById("firstName")
+        .classList
+        .remove("inputError");
+
+
+    return firstName;
+
 }
+
 
 function setLastName(){
-    const lastName = 
-            document.getElementById("lastName").value.trim();
-    
-    if(lastName ===""){
-        document.getElementById("lastName").classList.add("inputError");
-        
+
+    const lastName =
+        document
+            .getElementById("lastName")
+            .value
+            .trim();
+
+
+    if(lastName === ""){
+
+        document
+            .getElementById("lastName")
+            .classList
+            .add("inputError");
+
         return false;
     }
-    document.getElementById("lastName").classList.remove("inputError");
+
+
+    document
+        .getElementById("lastName")
+        .classList
+        .remove("inputError");
+
+
     return lastName;
+
 }
-    
-
-
-
-

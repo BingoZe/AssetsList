@@ -1,5 +1,3 @@
-/* app bootstrap*/
-
 async function initApplication() {
 
     const session = await getSession();
@@ -7,6 +5,10 @@ async function initApplication() {
     if (session) {
 
         document.body.classList.remove("login-mode");
+
+        await getCurrentUser();
+
+        await applyNavigationPermissions();
 
         await loadPage("pages/dashboard.html");
 

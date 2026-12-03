@@ -168,6 +168,117 @@ header{
     font-weight:600;
 }
 
+header{
+    position: relative;
+}
+
+.profileContainer{
+    display: none;
+
+    position: absolute;
+    top: 60px;
+    right: 20px;
+
+    width: 280px;
+
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.08),
+        0 4px 10px rgba(0,0,0,.05);
+
+    overflow: hidden;
+    z-index: 1000;
+}
+
+/* HEADER */
+.profileHeader{
+    padding: 1rem;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.profileAvatar{
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    background: #f3f4f6;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 1.4rem;
+    color: #6b7280;
+}
+.profileUser{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.profileName{
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.profileEmail{
+    font-size: .85rem;
+    color: #6b7280;
+}
+
+.profileRole{
+    font-size: .82rem;
+    color: #374151;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+/* DIVIDER */
+.profileDivider{
+    height: 1px;
+    background: #e5e7eb;
+}
+
+/* LINKS */
+.profileMenu{
+    padding: .5rem;
+}
+
+.profileLink{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: .75rem;
+    border-radius: 8px;
+
+    text-decoration: none;
+    color: #374151;
+
+    transition: .2s;
+}
+
+.profileLink:hover{
+    background: #f3f4f6;
+}
+
+.profileLink.signout{
+    color: #dc2626;
+}
+
+.profileLink.signout:hover{
+    background: #fef2f2;
+}
+
+
 
 /*  SIDEBAR 
 ===============*/

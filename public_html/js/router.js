@@ -15,6 +15,9 @@ async function loadPage(page){
     initAssetForm();
     initUserForm();
     initMaintenanceForm();
+    
+    await renderProfile();
+    profilePopUp();
         
     
     if (page.includes("addAsset")) {
@@ -25,15 +28,16 @@ async function loadPage(page){
         await renderLocationField();
     }
             
-    if(page.includes("assetRegister")){
+    if (page.includes("assetRegister")) {
         await renderAssets();
+        await applyAssetPermissions();
+
         await searchElement();
         await renderAcquisitionYearFilter();
         await renderResponsibleUserFilter();
         await renderLocationFilter();
         await renderStatusFilter();
         await renderTypeFilter();
-                          
     }
     
     if(page.includes("viewAsset")){
@@ -51,15 +55,27 @@ async function loadPage(page){
     }
     
     if(page.includes("users")){
-        
+
+        if(!await isTechnician()){
+
+            errorPopUp(
+                "Access denied."
+            );
+
+            return;
+        }
+
         await renderUsers();
+
+        await applyUserPermissions();
+
         await renderUsersKpi();
         await renderUserStatusFilter();
         await renderRolesFilter();
-        await renderTypesFilter();            
+        await renderTypesFilter();
 
-        await searchUserElement();  
-        
+        await searchUserElement();
+
         await btnSort();
 
     }
@@ -80,12 +96,16 @@ async function loadPage(page){
     }    
     
     if(page.includes("maintenance")){
+
         await renderMaintenance();
+        await applyMaintenancePermissions();
+
         await searchMaintenanceElement();
         await renderMaintenanceAssetFilter();
         await renderMaintenanceCategoryFilter();
         await renderMaintenanceStatusFilter();
         await btnSort();
+
     }
     
     if(page.includes("viewMaintenance")){
@@ -102,9 +122,18 @@ async function loadPage(page){
         await renderMaintenanceCategoryField();
         await renderMaintenancePriorityField();
     }
-    
+
     if(page.includes("settings")){
-        
+
+        if(!await isTechnician()){
+
+            errorPopUp(
+                "Access denied."
+            );
+
+            return;
+        }
+
         await renderTypeField();
 
         await renderStatusField();
@@ -116,19 +145,23 @@ async function loadPage(page){
         await renderMaintenanceCategoryField();
 
         await renderMaintenancePriorityField();
-        
 
         initAssetTypeSettings();
+
         initAssetStatusSettings();
+
         initAssetLocationSettings();
+
         initMtnStatusSettings();
+
         initMtnCategorySettings();
+
         initMtnPrioritySettings();
+
         initSettings();
-        
-        
+
         await renderSettings();
-        
+
     }
     
     if(page.includes("reports")){
@@ -142,9 +175,22 @@ async function loadPage(page){
     }
     
     if(page.includes("import")){
+
+        if(!await isTechnician()){
+
+            errorPopUp(
+                "Access denied."
+            );
+
+            return;
+        }
+
         loadCsv();
+
         getInstructions();
+
         getTemplate();
+
     }
     
 
