@@ -196,8 +196,12 @@ async function initAssetForm(){
         } 
         removeErrorCss("statusSelect"); 
         
+        
+        /*Selecionando user*/
+        
         const userSelect = document.getElementById("userSelect");
         const userId = Number(userSelect.value);
+        
 
         if (!userSelect.value) {
             errorPopUp("Please select an user.");
@@ -205,6 +209,15 @@ async function initAssetForm(){
             return;
         }
         removeErrorCss("userSelect");
+        
+        
+        const isActiveUser =
+            await checkUserStatus(userId);
+
+        if(!isActiveUser){
+            return;
+        }
+        
 
         const assetLocationId =
                 Number(document.getElementById("locationSelect").value);
@@ -614,6 +627,16 @@ async function updateAsset(){
     }
     removeErrorCss("userSelect");
     
+    const checkUser = Number(updatedAsset.userId);
+        
+    const isActiveUser =
+        await checkUserStatus(checkUser);
+
+    if(!isActiveUser){
+        return;
+    }
+    
+    
     updatedAsset.notes = 
             document.getElementById("notes").value;
 
@@ -749,4 +772,35 @@ function setWarrantyExpiryDate(acquisitionDate) {
     }
 
     return false;
+}
+
+
+/*validacao User*/
+
+async function checkUserStatus(userId){
+
+    const users = await getUsers();
+
+    const selectedUser =
+        users.find(
+            item => item.userId === userId
+        );
+
+    if(!selectedUser){
+        errorPopUp("User not found.");
+        return false;
+    }
+
+    if(
+        selectedUser.userStatusId === 2 ||
+        selectedUser.userStatus?.name?.toLowerCase() === "inactive"
+    ){
+        errorPopUp(
+            "This user is inactive and cannot be assigned to an asset."
+        );
+
+        return false;
+    }
+
+    return true;
 }
