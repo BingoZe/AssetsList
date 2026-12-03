@@ -58,21 +58,29 @@ async function getAssets(){
     }
 }
 
-async function createAsset(asset){
+    async function createAsset(asset) {
 
-    const { data, error } =
-        await supabaseClient
-            .from('assets')
-            .insert([asset]);
+        const { data, error } = await supabaseClient
+            .from("assets")
+            .insert([asset])
+            .select();
 
-    if(error){
-        console.log("ERROR:");
-        console.log(error);
-        return null;
+        if (error) {
+            console.log("ERROR:");
+            console.log(error);
+
+            return {
+                success: false,
+                error: error
+            };
+        }
+
+        return {
+            success: true,
+            data: data
+        };
     }
 
-    return data;
-}
 
 function getMode(){
     try{
@@ -82,6 +90,32 @@ function getMode(){
         return [];
     }
 }
+
+/* helper to block add button on assets*/
+async function applyAssetPermissions(){
+
+    const technician = await isTechnician();
+
+    const addAssetButton =
+        document.getElementById("addNewAsset");
+
+    if(!addAssetButton){
+        return;
+    }
+
+    if(technician){
+
+        addAssetButton.style.display = "";
+
+    }else{
+
+        addAssetButton.style.display = "none";
+
+    }
+
+}
+
+
 
 /* -------------implemantacao do CRUD-------------*/
 
@@ -243,9 +277,23 @@ async function initAssetForm(){
         settingsId
         };
         
-        console.log("ASSET ",asset);
-        
-        await createAsset(asset);
+        const result = await createAsset(asset);
+
+        if (!result.success) {
+
+            if (result.error.code === "42501") {
+                errorPopUp(
+                    "Access denied. Your account does not have permission to create assets."
+                );
+            } else {
+                errorPopUp(
+                    result.error.message ||
+                    "The asset could not be saved."
+                );
+            }
+
+            return;
+        }
 
         successPopUp("New asset saved.");
 
@@ -253,7 +301,7 @@ async function initAssetForm(){
 
         closeViewAsset();
 
-        renderAssets();
+        await renderAssets();
 
         });
 }
@@ -263,22 +311,34 @@ async function initAssetForm(){
 /* READ */
    
 /* renderAssets representa READ para table no Add User*/
+
 async function renderAssets(assets = null) {
-
-    const tableBody =
-        document.querySelector(".tableBody");
-
-    if (!tableBody) {
-        return;
-    }
 
     if (!assets) {
         assets = await getAssets();
     }
 
+    const technician = await isTechnician();
+
     let output = "";
 
-    assets.forEach(asset => {
+    assets.forEach((asset) => {
+
+        const technicianActions = technician
+            ? `
+                <button
+                    class="btTdItemEdit"
+                    onclick="viewAsset('${asset.assetId}', 'edit')">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+
+                <button
+                    class="btTdItemDelete"
+                    onclick="deleteAsset('${asset.assetId}')">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `
+            : "";
 
         output += `
             <tr>
@@ -295,34 +355,18 @@ async function renderAssets(assets = null) {
                 <td>
                     <button
                         class="btTdItemView"
-                        onclick="viewAsset('${asset.assetId}', 'view')"
-                    >
+                        onclick="viewAsset('${asset.assetId}', 'view')">
                         <i class="fa-solid fa-eye"></i>
                     </button>
 
-                    <button
-                        class="btTdItemEdit"
-                        onclick="viewAsset('${asset.assetId}', 'edit')"
-                    >
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </button>
-
-                    <button
-                        class="btTdItemDelete"
-                        onclick="deleteAsset('${asset.assetId}')"
-                    >
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
+                    ${technicianActions}
                 </td>
             </tr>
         `;
     });
 
-    tableBody.innerHTML = output;
+    document.querySelector(".tableBody").innerHTML = output;
 }
-
-
-
 
 /*renderViewAsset - Exibe apenas no View*/
 
@@ -474,32 +518,48 @@ async function renderViewAsset(){
  -------------
     */
    
-async function deleteAsset(assetId){
-    
-    const result = await confirmPopUp("Are you sure you want to delete it?");
+async function deleteAsset(assetId) {
 
-    if (!result.isConfirmed) {
-        return; //
-    }
-    
-    const {error} = await supabaseClient
-            .from('assets')
-            .delete()
-            .eq('assetId',assetId);
-    
-    if(error){
-        console.log(error);
-        errorPopUp(error.details);
+    if (!await isTechnician()) {
+        errorPopUp(
+            "Access denied. Your account cannot delete assets."
+        );
         return;
     }
-    
-    await renderAssets();    
+
+    const result =
+        await confirmPopUp("Are you sure you want to delete it?");
+
+    if (!result.isConfirmed) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("assets")
+        .delete()
+        .eq("assetId", assetId);
+
+    if (error) {
+        console.log(error);
+        errorPopUp(error.message);
+        return;
+    }
+
+    await renderAssets();
 }
 
 
 /* UPDATE */
   
 async function updateAsset(){
+   
+    if (!await isTechnician()) {
+        errorPopUp(
+            "Access denied. Your account cannot update assets."
+        );
+        return;
+    }
+    
     const selectedAssetId = parseInt(sessionStorage.getItem("viewAssetId")); 
 
     const assets = await getAssets();
