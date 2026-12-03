@@ -40,6 +40,7 @@
     <script src="js/filters.js"></script>
     <script src="js/sorting.js"></script>
     <script src="js/dashboard.js"></script>
+    <script src="js/profile.js"></script>
     <script src="js/reports.js"></script>
     <script src="js/viewMode.js"></script>
     <script src="js/renderSelects.js"></script>
@@ -169,14 +170,62 @@
 
             <header>
 
-                <div class="notification">
-                    <i class="fa-regular fa-bell"></i>
+                <div class="notification" id="notification">
+                    <button>
+                        <i class="fa-regular fa-bell"></i>
+                    </button>
                 </div>
 
-                <div class="user-profile">
-                    <i class="fa-regular fa-user"></i>
-                </div>
+                <div class="user-profile" id="userProfile">
+                    <button>
+                        <i class="fa-regular fa-user"></i>
+                    </button>
+                
+                    <div class="profileContainer" 
+                     id="profileContainer"
+                     style="display: none">
+                        
+                            <div class="profileHeader">
+                                <div class="profileAvatar">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
 
+                                <div class="profileInfo">
+                                    <div class="profileName"
+                                         id="profileName">
+                                        
+                                    </div>
+                                    <div class="profileEmail"
+                                         id="profileEmail">
+                                        
+                                    </div>
+                                    <div class="profileRole"
+                                         id="profileRole">
+                                        
+                                    </div>
+                                    <div class="profileRole"
+                                         id="profileType">
+                                        
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="profileDivider">
+
+                            <a href="#" class="profileLink">
+                                My Account
+                            </a>
+
+                            <a href="#" 
+                               class="profileLink"
+                               onclick="event.preventDefault(); signOut();"
+                               >
+                                Sign Out
+                            </a>
+
+                        </div>
+                    </div>
+                    
             </header>
 
             <main id="main-content">

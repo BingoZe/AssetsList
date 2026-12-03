@@ -42,6 +42,7 @@ async function getCurrentUser() {
             authUserId,
             firstName,
             lastName,
+            userRoleId,
             userTypeId
         `)
         .eq("authUserId", session.user.id)

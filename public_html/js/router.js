@@ -15,6 +15,9 @@ async function loadPage(page){
     initAssetForm();
     initUserForm();
     initMaintenanceForm();
+    
+    await renderProfile();
+    profilePopUp();
         
     
     if (page.includes("addAsset")) {
