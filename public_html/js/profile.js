@@ -1,14 +1,43 @@
+let profileInitialized = false;
+
+/* PROFILE POPUP */
 function profilePopUp() {
 
-    const profilePopUp = document.getElementById("userProfile");
-    const container = document.getElementById("profileContainer");
+    
+    if (profileInitialized) {
+        return;
+    }
 
-    profilePopUp.addEventListener("click", () => {
+    profileInitialized = true;
 
-        if (container.style.display === "block") {
+    document.addEventListener("click", (event) => {
+
+        const profileButton =
+            event.target.closest("#userProfile");
+
+        const container =
+            document.getElementById("profileContainer");
+
+        if (!container) {
+            return;
+        }
+
+       
+        if (profileButton) {
+
+            container.style.display =
+                container.style.display === "block"
+                    ? "none"
+                    : "block";
+
+            return;
+        }
+
+        
+        if (
+            !event.target.closest("#profileContainer")
+        ) {
             container.style.display = "none";
-        } else {
-            container.style.display = "block";
         }
 
     });
@@ -16,33 +45,100 @@ function profilePopUp() {
 }
 
 
+/* RENDER PROFILE */
 async function renderProfile() {
 
-    const currentProfile = await getCurrentUser();
-        
-    const role = await getUserRole();
-    const user = await getUsers();
-    const type = await getUserType();
-    
-    const currentEmail = user.find(
-            item =>item.userId === currentProfile.userId); 
-    
-    const currentRole = role.find(
-            item =>item.userRoleId === currentProfile.userRoleId);
-    
-    const currentType = type.find(
-            item =>item.userTypeId === currentProfile.userTypeId);
-    
-    document.getElementById("profileName").textContent =
-        `${currentProfile.firstName} ${currentProfile.lastName}`;
+    const profileName =
+        document.getElementById("profileName");
 
-    document.getElementById("profileEmail").textContent =
-        currentEmail.userEmail;
+    const profileEmail =
+        document.getElementById("profileEmail");
 
-    document.getElementById("profileRole").textContent =
-        currentRole.name;
+    const profileRole =
+        document.getElementById("profileRole");
 
-    document.getElementById("profileType").textContent =
-        currentType.name;
+    const profileType =
+        document.getElementById("profileType");
+
+    // se o header ainda não foi renderizado
+    if (
+        !profileName ||
+        !profileEmail ||
+        !profileRole ||
+        !profileType
+    ) {
+        return;
+    }
+
+    try {
+
+        const currentProfile =
+            await getCurrentUser();
+
+        if (!currentProfile) {
+            return;
+        }
+
+        const roles =
+            await getUserRole();
+
+        const users =
+            await getUsers();
+
+        const types =
+            await getUserType();
+
+        const currentEmail =
+            users.find(
+                item =>
+                    item.userId ===
+                    currentProfile.userId
+            );
+
+        const currentRole =
+            roles.find(
+                item =>
+                    item.userRoleId ===
+                    currentProfile.userRoleId
+            );
+
+        const currentType =
+            types.find(
+                item =>
+                    item.userTypeId ===
+                    currentProfile.userTypeId
+            );
+
+        profileName.textContent =
+            `${currentProfile.firstName}
+             ${currentProfile.lastName}`;
+
+        profileEmail.textContent =
+            currentEmail?.userEmail || "-";
+
+        profileRole.textContent =
+            currentRole?.name || "-";
+
+        profileType.textContent =
+            currentType?.name || "-";
+
+    } catch (error) {
+
+        console.error(
+            "Render Profile Error:",
+            error
+        );
+
+    }
+
+}
+
+
+/* INIT PROFILE */
+async function initProfile() {
+
+    profilePopUp();
+
+    await renderProfile();
 
 }
