@@ -4,8 +4,10 @@
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
             <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/assetService.js</file>
-            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/userService.js</file>
-            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/userStatusService.js</file>
+            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/profile.js</file>
+            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/audit.js</file>
+            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/login.js</file>
+            <file>file:/C:/Users/Matheus/OneDrive/Documentos/NetBeansProjects/AssetsList/public_html/js/app.js</file>
         </group>
     </open-files>
 </project-private>
