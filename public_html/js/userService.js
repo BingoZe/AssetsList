@@ -393,7 +393,7 @@ async function renderUsers(users = null){
 
     users.forEach((user) => {
 
-
+        
         const technicianActions = technician
             ? `
                 <button
@@ -419,7 +419,7 @@ async function renderUsers(users = null){
             `
             : "";
 
-
+            
         output += `
             <tr>
 
@@ -716,7 +716,7 @@ async function deleteUser(userId){
             "Are you sure you want to delete it?"
         );
 
-
+        console.log("RESULT ",result);
     if(!result.isConfirmed){
 
         return;
