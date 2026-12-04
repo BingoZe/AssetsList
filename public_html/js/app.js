@@ -1,3 +1,7 @@
+
+//bootstrap do sistema
+
+
 async function initApplication() {
 
     const session = await getSession();

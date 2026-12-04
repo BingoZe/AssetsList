@@ -78,6 +78,17 @@
     padding: 2rem;
 }
 
+.resetPassword{
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.resetPassword:hover{
+    background-color: transparent;
+    border-color: var(--blue,0.3);
+    border-radius: 4px;
+}
+
 
 /*  RESET*/
 
