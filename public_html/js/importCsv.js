@@ -13,18 +13,7 @@ const REQUIRED_HEADERS = [
 ];
 
 /*
---------------------------------
-INITIALISATION
---------------------------------
-*/
 
-window.addEventListener("DOMContentLoaded", () => {
-    loadCsv();
-    getTemplate();
-    getInstructions();
-});
-
-/*
 --------------------------------
 CSV IMPORT
 --------------------------------
