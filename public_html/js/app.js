@@ -1,8 +1,36 @@
-
-//bootstrap do sistema
-
-
 async function initApplication() {
+
+    supabaseClient.auth.onAuthStateChange(
+        async (event, session) => {
+
+            console.log("EVENT:", event);
+            console.log("SESSION:", session);
+
+            if (event === "PASSWORD_RECOVERY") {
+
+                document.body.classList.add("login-mode");
+
+                await loadPage(
+                    "pages/resetPassword.html"
+                );
+
+                return;
+            }
+        }
+    );
+
+    const hash = window.location.hash;
+
+    if (hash.includes("type=recovery")) {
+
+        document.body.classList.add("login-mode");
+
+        await loadPage(
+            "pages/resetPassword.html"
+        );
+
+        return;
+    }
 
     const session = await getSession();
 
@@ -14,18 +42,18 @@ async function initApplication() {
 
         await applyNavigationPermissions();
 
-        await loadPage("pages/dashboard.html");
+        await loadPage(
+            "pages/dashboard.html"
+        );
 
     } else {
 
-        console.log("Usuario nao autenticado");
-
         document.body.classList.add("login-mode");
 
-        await loadPage("pages/login.html");
-
+        await loadPage(
+            "pages/login.html"
+        );
     }
-
 }
 
 document.addEventListener(

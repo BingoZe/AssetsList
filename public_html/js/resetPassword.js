@@ -1,6 +1,4 @@
 async function resetPassword() {
-    const resetButtn = document.getElementById("resetPassword");
-
 
     const userEmail = document.getElementById("email").value.trim();
 
@@ -9,9 +7,13 @@ async function resetPassword() {
         return;
     }
 
-
     const { error } =
-        await supabaseClient.auth.resetPasswordForEmail(userEmail);
+        await supabaseClient.auth.resetPasswordForEmail(
+            userEmail,
+            {
+                redirectTo: "https://assetslist.pages.dev/"
+            }
+        );
 
     if (error) {
         errorPopUp(error.message);
@@ -21,23 +23,36 @@ async function resetPassword() {
     successPopUp(
         "Password reset e-mail sent. Please check your inbox."
     );
-
 }
 
-async function newPassword() {
+async function changePassword() {
 
-    const userEmail = document.getElementById("email").value.trim();
+    const password =
+        document
+            .getElementById("newPassword")
+            .value
+            .trim();
 
-    if (!userEmail) {
-        errorPopUp("Please type your e-mail");
+    const confirmPassword =
+        document
+            .getElementById("confirmPassword")
+            .value
+            .trim();
+
+    if (!password) {
+        errorPopUp("Please enter a password");
         return;
     }
 
-    await supabase.auth.updateUser({
-      password: novaPassword
-    });
+    if (password !== confirmPassword) {
+        errorPopUp("Passwords do not match");
+        return;
+    }
+
     const { error } =
-        await supabaseClient.auth.resetPasswordForEmail(userEmail);
+        await supabaseClient.auth.updateUser({
+            password: password
+        });
 
     if (error) {
         errorPopUp(error.message);
@@ -45,9 +60,16 @@ async function newPassword() {
     }
 
     successPopUp(
-        "Password reset e-mail sent. Please check your inbox."
+        "Password changed successfully!"
     );
 
+    setTimeout(() => {
+
+        window.location.hash = "";
+
+        loadPage("pages/login.html");
+
+    }, 1500);
 }
 
 

@@ -14,6 +14,15 @@ async function signInWithEmail(){
     } else{
         console.log("Usuario autenticado");
         successPopUp("Welcome");
+        
+        //registra login na auditoria
+    await registerAudit(
+        "LOGIN",
+        "USER",
+        null,
+        "User logged in"
+    );
+
         await initApplication();
     }
     
@@ -30,7 +39,15 @@ async function signOut(){
         console.log("Erro no sign out");
         return;
     }
-
+    
+    //registra saida no audit
+    await registerAudit(
+        "LOGOUT",
+        "USER",
+        null,
+        "User logged out"
+    );
+    
     await initApplication();
 
 }

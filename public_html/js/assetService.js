@@ -291,6 +291,21 @@ async function initAssetForm(){
         };
         
         const result = await createAsset(asset);
+        
+        //registra asset criado na auditoria
+        if (result.success) {
+
+            const createdAsset =
+                result.data[0];
+
+            await registerAudit(
+                "CREATE",
+                "ASSET",
+                createdAsset.assetId,
+                `Asset ${createdAsset.assetName} created`
+            );
+
+        }
 
         if (!result.success) {
 
@@ -557,7 +572,15 @@ async function deleteAsset(assetId) {
         errorPopUp(error.message);
         return;
     }
-
+    
+    
+    await registerAudit(
+        "DELETE",
+        "ASSET",
+        assetId,
+        `Asset ${assetId} deleted`
+    );
+    
     await renderAssets();
 }
 
@@ -712,6 +735,13 @@ async function updateAsset(){
 
         })
         .eq('assetId',updatedAsset.assetId);
+
+    await registerAudit(
+        "UPDATE",
+        "ASSET",
+        updatedAsset.assetId,
+        `Asset ${updatedAsset.assetName} updated`
+    );
 
     if(error){
         console.log(error);
