@@ -193,6 +193,10 @@ async function loadPage(page){
 
     }
     
+    if(page.includes("audit")){
+       
+       await renderAuditLogs();
+   }   
 
 }
 
