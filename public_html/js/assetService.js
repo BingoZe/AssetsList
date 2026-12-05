@@ -141,7 +141,7 @@ async function initAssetForm(){
         const mode = getMode();
      
         if(mode === "edit"){
-            updateAsset();
+            await updateAsset();
             return;
         }else if (mode === "view"){
 
@@ -232,7 +232,7 @@ async function initAssetForm(){
         const notes = document.getElementById("notes").value;
         const warrantyDetails = document.getElementById("warrantyDetails").value;
 
-        const warrantyDocs = document.getElementById("warrantyDocs").value;
+        const warrantyDocs = document.getElementById("warrantyDocs").files[0]||null;
         const acquisitionDate = document.getElementById("acquisitionDate").value || null;
 
         /*Para refatorar*/
@@ -266,7 +266,7 @@ async function initAssetForm(){
         const settings = await getSettings();
         const usefulLife = settings.defaultUsefulLife || 0;
 
-        const purchaseInvoice = document.getElementById("purchaseInvoice").value;
+        const purchaseInvoice = document.getElementById("purchaseInvoice").files[0]||null;
         
         const settingsId = settings.settingsId || 1;
 
@@ -281,34 +281,17 @@ async function initAssetForm(){
         notes,
         warrantyDetails,
         warrantyExpiryDate,
-        warrantyDocs,
         acquisitionDate,
         acquisitionYear,
         acquisitionValue,
         usefulLife,
-        purchaseInvoice,
         settingsId
         };
         
         const result = await createAsset(asset);
         
-        //registra asset criado na auditoria
-        if (result.success) {
-
-            const createdAsset =
-                result.data[0];
-
-            await registerAudit(
-                "CREATE",
-                "ASSET",
-                createdAsset.assetId,
-                `Asset ${createdAsset.assetName} created`
-            );
-
-        }
-
+ 
         if (!result.success) {
-
             if (result.error.code === "42501") {
                 errorPopUp(
                     "Access denied. Your account does not have permission to create assets."
@@ -323,10 +306,69 @@ async function initAssetForm(){
             return;
         }
 
+        const createdAsset = result.data[0];
+        
+        //Anexacao dos arquivos 
+        
+        const uploadedDocuments =
+            await uploadAssetFiles(
+                createdAsset.assetId,
+                purchaseInvoice,
+                warrantyDocs
+            );
+
+        if (!uploadedDocuments.success) {
+            errorPopUp(
+                uploadedDocuments.error.message ||
+                "Asset created, but the documents could not be uploaded."
+            );
+
+            return;
+        }
+        console.log(uploadedDocuments);
+        //atualiza os campos do purchase e do warranty
+        if (
+            uploadedDocuments.purchaseInvoice ||
+            uploadedDocuments.warrantyDocs
+        ) {
+            const documentUpdate = {};
+
+            if (uploadedDocuments.purchaseInvoice) {
+                documentUpdate.purchaseInvoice =
+                    uploadedDocuments.purchaseInvoice;
+            }
+
+            if (uploadedDocuments.warrantyDocs) {
+                documentUpdate.warrantyDocs =
+                    uploadedDocuments.warrantyDocs;
+            }
+
+            const { error: updateError } = await supabaseClient
+                .from("assets")
+                .update(documentUpdate)
+                .eq("assetId", createdAsset.assetId);
+
+            if (updateError) {
+                errorPopUp(
+                    "Documents uploaded, but their paths could not be saved."
+                );
+
+                return;
+            }
+        }
+
+
+        //registra auditoria
+        await registerAudit(
+            "CREATE",
+            "ASSET",
+            createdAsset.assetId,
+            `Asset ${createdAsset.assetName} created`
+        );
+
         successPopUp("New asset saved.");
 
         assetForm.reset();
-
         closeViewAsset();
 
         await renderAssets();
@@ -456,8 +498,31 @@ async function renderViewAsset(){
             viewedAsset.warrantyDetails;
     document.getElementById("warrantyExpiryDate").value =
             viewedAsset.warrantyExpiryDate;
-    document.getElementById("warrantyDocs").value =
-            viewedAsset.warrantyDocs;
+    document.getElementById("warrantyDocsLink").value =
+            viewedAsset.warrantyDocs || null;
+    
+    
+    //checa existencia de files para warranty
+    if(viewedAsset.warrantyDocs){
+
+        const { data, error } =
+            await supabaseClient.storage
+                .from("assetFiles")
+                .createSignedUrl(
+                    viewedAsset.warrantyDocs,
+                    3600
+                );
+
+        if(!error){
+
+            document
+                .getElementById("warrantyDocsLink")
+                .href =
+                    data.signedUrl;
+        }
+    }    
+    
+    
     document.getElementById("acquisitionDate").value =
             viewedAsset.acquisitionDate;
     document.getElementById("acquisitionValue").value =
@@ -471,8 +536,28 @@ async function renderViewAsset(){
     document.getElementById("netValue").value =
             Math.round(viewedAsset.netValue);
     
-    document.getElementById("purchaseInvoice").value =
-            viewedAsset.purchaseInvoice;
+    document.getElementById("purchaseInvoiceLink").value =
+            viewedAsset.purchaseInvoice || null;
+ 
+    //checa existencia de files
+    if(viewedAsset.purchaseInvoice){
+
+        const { data, error } =
+            await supabaseClient.storage
+                .from("assetFiles")
+                .createSignedUrl(
+                    viewedAsset.purchaseInvoice,
+                    3600
+                );
+
+        if(!error){
+
+            document
+                .getElementById("purchaseInvoiceLink")
+                .href =
+                    data.signedUrl;
+        }
+    }
 
 
     /*avalia modo - se for editavel, campos sao ativados. Senao, apenas leitura.*/
