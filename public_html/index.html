@@ -42,6 +42,7 @@
     <script src="js/sorting.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/profile.js"></script>
+    <script src="js/notifications.js"></script>
     <script src="js/reports.js"></script>
     <script src="js/viewMode.js"></script>
     <script src="js/renderSelects.js"></script>
@@ -181,13 +182,38 @@
         <div class="content-area">
 
             <header>
-
-                <div class="notification" id="notification">
-                    <button>
+                
+                <!-- NOTIFICATIONS -->
+                <div class="notification">
+                    
+                    <button id="notification">
                         <i class="fa-regular fa-bell"></i>
                     </button>
+
+                    <div class="notificationContainer" id="notificationContainer">
+
+                        <div class="notificationHeader">
+                            <div class="notificationTop">
+                                <span class="notificationName">Notifications</span>
+                                <span class="notificationType">Warranty Alerts</span>
+                            </div>
+                        </div>
+
+                        <hr class="notificationDivider">
+
+                        <div class="notificationMenu">
+
+
+
+                        </div>
+
+                    </div>
                 </div>
 
+                
+                
+                
+                <!--USER PROFILE -->
                 <div class="user-profile" id="userProfile">
                     <button>
                         <i class="fa-regular fa-user"></i>

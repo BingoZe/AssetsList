@@ -18,6 +18,9 @@ async function loadPage(page){
     
     await renderProfile();
     profilePopUp();
+    
+    await renderNotifications();
+    notificationPopUp();
         
     
     if (page.includes("addAsset")) {
