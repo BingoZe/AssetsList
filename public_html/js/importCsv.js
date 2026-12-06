@@ -49,7 +49,7 @@ function loadCsv() {
 
         Papa.parse(file, {
             header: true,
-            skipEmptyLines: "greedy",
+            delimiter:",",
             transformHeader: header => header.trim(),
 
             async complete(results) {
