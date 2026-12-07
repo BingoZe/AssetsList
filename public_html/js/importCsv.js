@@ -1,5 +1,5 @@
-const TEMPLATE_URL = "https://shorturl.at/fN41v";
-const INSTRUCTIONS_URL = "https://shorturl.at/1Ghxr";
+const TEMPLATE_URL = "https://shorturl.at/6Kp4S";
+const INSTRUCTIONS_URL = "https://shorturl.at/vfuR0";
 
 const REQUIRED_HEADERS = [
   "assetName",

@@ -752,8 +752,8 @@ async function updateAsset(){
     
     updatedAsset.warrantyDetails = 
             document.getElementById("warrantyDetails").value;
-    updatedAsset.warrantyDocs = 
-            document.getElementById("warrantyDocs").value;
+    /*updatedAsset.warrantyDocs = 
+            document.getElementById("warrantyDocs").files[0]||null;*/
     updatedAsset.acquisitionDate = 
             document.getElementById("acquisitionDate").value;
 
@@ -797,8 +797,8 @@ async function updateAsset(){
     }    
     removeErrorCss("acquisitionValue");    
 
-    updatedAsset.purchaseInvoice = 
-            document.getElementById("purchaseInvoice").value;
+    /*updatedAsset.purchaseInvoice = 
+            document.getElementById("purchaseInvoice").files[0]||null;*/
 
     const {error} = await supabaseClient.from('assets')
         .update({
@@ -812,11 +812,11 @@ async function updateAsset(){
             notes :updatedAsset.notes,
             warrantyDetails : updatedAsset.warrantyDetails,
             warrantyExpiryDate :updatedAsset.warrantyExpiryDate,
-            warrantyDocs : updatedAsset.warrantyDocs,
+            //warrantyDocs : updatedAsset.warrantyDocs,
             acquisitionDate : updatedAsset.acquisitionDate,
             acquisitionYear :updatedAsset.acquisitionYear,
             acquisitionValue : updatedAsset.acquisitionValue,
-            purchaseInvoice : updatedAsset.purchaseInvoice
+            //purchaseInvoice : updatedAsset.purchaseInvoice
 
         })
         .eq('assetId',updatedAsset.assetId);
