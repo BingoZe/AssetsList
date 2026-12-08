@@ -1,8 +1,4 @@
-async function uploadFile(
-    assetId,
-    file,
-    documentType
-) {
+async function uploadFile(assetId,file,documentType) {
 
     console.log("Upload iniciado");
 
@@ -36,12 +32,9 @@ async function uploadFile(
 }
 
 
-async function uploadAssetFiles(
-    assetId,
-    invoiceFile,
-    warrantyFile
-) {
-
+async function uploadAssetFiles(assetId,invoiceFile,warrantyFile) {
+    const mode = getMode();
+    
     try {
 
         let purchaseInvoice = null;

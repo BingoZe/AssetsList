@@ -564,11 +564,13 @@ async function renderViewAsset(){
     if(selectedMode === "edit"){                                       
         document.querySelectorAll("input, textarea, select")
                 .forEach(field => {field.disabled = false;});
+        
     }else {
         document.querySelectorAll("input, textarea, select")
                 .forEach(field => {field.disabled = true;});
         document.querySelector(".resave")
                 .style.display="none";
+        
     }
     
     const maintenance = await getMaintenance();
