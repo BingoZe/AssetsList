@@ -209,13 +209,15 @@ function countBy(items, field){
    ========================================== */
 async function renderKpi(){
     const assets = await getAssets();
+    const maintenance = await getMaintenance();
     
     /*Indicadores total assets*/
     document.getElementById('totalAssetsFigures').textContent = assets.length || 0;
     
     /*Indicadores reparando*/
-     let countRepair = assets.filter(
-            asset => asset.assetLocation.name === "Repairing").length;
+     let countRepair = maintenance.filter(
+            item => item.maintenanceStatus.name !== "Open"
+            ||item.maintenanceStatus.name !== "Cancelled").length;
     document.getElementById('repairingFigures').textContent = countRepair|| 0;
     
     /*Indicadores disponivel*/
