@@ -41,6 +41,8 @@ async function loadPage(page){
         await renderLocationFilter();
         await renderStatusFilter();
         await renderTypeFilter();
+        
+        await btnSort();
     }
     
     if(page.includes("viewAsset")){
