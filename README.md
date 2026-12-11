@@ -41,6 +41,7 @@ This project was developed as part of a Software Engineering academic project, s
 ## Screenshots
 
 ### Dashboard
+<img width="1109" height="432" alt="image" src="https://github.com/user-attachments/assets/3631a291-d833-460a-871f-eacc8884a2fd" />
 
 
 ### Asset Register
